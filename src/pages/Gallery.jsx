@@ -48,21 +48,7 @@ export default function Gallery() {
 
       <Box sx={{ bgcolor: "grey.100", py: 8 }}>
         <Container sx={{ textAlign: "center" }}>
-          <Typography variant="h4" fontWeight={700} gutterBottom>
-            Performance Highlights
-          </Typography>
-          <Typography sx={{ mb: 4 }}>
-            Watch some of our students' best performances and stage shows.
-          </Typography>
-          <Box sx={{ position: "relative", pt: "56.25%", boxShadow: 4, borderRadius: 1, overflow: "hidden" }}>
-            <Box
-              component="iframe"
-              src="https://www.youtube.com/embed/dQw4w9WgXcQ"
-              title="Dance Performance"
-              allowFullScreen
-              sx={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: 0 }}
-            />
-          </Box>
+          
         </Container>
       </Box>
 

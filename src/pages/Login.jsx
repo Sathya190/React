@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link as RouterLink } from "react-router-dom";
 import {
   Box,
   Container,
@@ -152,12 +152,12 @@ export default function Login() {
                 Login
               </Button>
 
-              <Typography variant="body2" textAlign="center">
-                New here? create an account{" "}
-                <MuiLink href="/contact" underline="hover">
-                  signup
-                </MuiLink>
-              </Typography>
+              <Typography variant="body2" sx={{ mt: 2, textAlign: "center" }}>
+                 New here?{" "}
+                 <MuiLink component={RouterLink} to="/signup" color="secondary">
+                  create an account
+              </MuiLink>
+           </Typography>
             </Box>
           </Paper>
         </Container>
