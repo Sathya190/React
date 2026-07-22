@@ -24,19 +24,42 @@ export default function Login() {
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
 
-    // Every attempt is saved to localStorage -> sra_login_attempts
+    // 1. LocalStorage Attempt Log (Optional)
     saveLoginAttempt({ email, password, remember });
 
-    // Demo check (same as original Login.html) - use admin@sathya.com / 1234
+    // 2. Admin Quick Check (Hardcoded for testing)
     if (email === "admin@sathya.com" && password === "1234") {
-      saveLoggedInUser({ email });
-      navigate("/dashboard");
-    } else {
-      setError("Invalid email or password");
+      saveLoggedInUser({ email, role: "admin" });
+      navigate("/admin");
+      return;
+    }
+
+    // 3. MongoDB Backend API Call for Regular Users
+    try {
+      const response = await fetch("http://localhost:5000/api/users/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ username: email, password }), // sending 'email' as 'username'
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        saveLoggedInUser({ email, role: "student" });
+        alert("Login Successful! Welcome!");
+        navigate("/dashboard");
+      } else {
+        setError(data.message || "Invalid Username or Password");
+      }
+    } catch (err) {
+      console.error("Login Fetch Error:", err);
+      setError("Backend Server (Port 5000) Connect ஆகல!");
     }
   };
 
@@ -51,7 +74,6 @@ export default function Login() {
           justifyContent: "center",
         }}
       >
-        {/* Background image */}
         <Box
           component="img"
           src={nataraj}
@@ -64,10 +86,8 @@ export default function Login() {
             objectFit: "cover",
           }}
         />
-        {/* Dark overlay for readability */}
         <Box sx={{ position: "absolute", inset: 0, bgcolor: "rgba(20,15,10,0.55)" }} />
 
-        {/* Login card */}
         <Container maxWidth="xs" sx={{ position: "relative", zIndex: 1 }}>
           <Paper
             elevation={10}
@@ -97,15 +117,16 @@ export default function Login() {
 
             <Box component="form" onSubmit={handleLogin} noValidate>
               <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
-                Email address
+                Username / Email address
               </Typography>
               <TextField
                 fullWidth
-                type="email"
-                placeholder="Enter your email"
+                type="text"
+                placeholder="Enter your username or email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 sx={{ mb: 2 }}
+                required
               />
 
               <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -118,6 +139,7 @@ export default function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 sx={{ mb: 1 }}
+                required
               />
 
               <Stack
@@ -153,11 +175,11 @@ export default function Login() {
               </Button>
 
               <Typography variant="body2" sx={{ mt: 2, textAlign: "center" }}>
-                 New here?{" "}
-                 <MuiLink component={RouterLink} to="/signup" color="secondary">
-                  create an account
-              </MuiLink>
-           </Typography>
+                New here?{" "}
+                <MuiLink component={RouterLink} to="/signup" color="secondary">
+                  Create an account
+                </MuiLink>
+              </Typography>
             </Box>
           </Paper>
         </Container>

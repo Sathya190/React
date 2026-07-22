@@ -10,6 +10,8 @@ import Trainers from "./pages/Trainers";
 import Gallery from "./pages/Gallery";
 import Contact from "./pages/Contact";
 import Login from "./pages/Login";
+import Signup from "./pages/Signup";
+import Admin from "./pages/Admin";
 import Dashboard from "./pages/Dashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -26,6 +28,12 @@ export default function App() {
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          
+          {/* Admin Page Route */}
+          <Route path="/admin" element={<Admin />} />
+
+          {/* Student Dashboard Route */}
           <Route
             path="/dashboard"
             element={

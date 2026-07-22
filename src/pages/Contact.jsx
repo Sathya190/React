@@ -91,15 +91,6 @@ export default function Contact() {
         </Grid>
       </Container>
 
-      <Container sx={{ pb: 8 }}>
-        <Typography variant="h5" fontWeight={700} textAlign="center" sx={{ mb: 3 }}>Our Location</Typography>
-        <Card>
-          <Box sx={{ position: "relative", pt: "40%" }}>
-            <Box component="iframe" src="https://www.google.com/maps?q=Madurai&output=embed" title="Academy location" loading="lazy" sx={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: 0 }} />
-          </Box>
-        </Card>
-      </Container>
-
       <Snackbar open={snackbar.open} autoHideDuration={4000} onClose={() => setSnackbar({ ...snackbar, open: false })} anchorOrigin={{ vertical: "top", horizontal: "center" }}>
         <Alert severity={snackbar.severity} onClose={() => setSnackbar({ ...snackbar, open: false })}>{snackbar.message}</Alert>
       </Snackbar>

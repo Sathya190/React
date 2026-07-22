@@ -1,243 +1,219 @@
 import React, { useState } from "react";
-import { Link as RouterLink, useNavigate } from "react-router-dom";
+import { useNavigate, Link as RouterLink } from "react-router-dom";
 import {
   Box,
   Container,
+  Paper,
   Typography,
   TextField,
   Button,
+  Alert,
   Checkbox,
   FormControlLabel,
   Link as MuiLink,
-  Grid,
-  Alert,
+  Stack,
 } from "@mui/material";
 import Layout from "../components/Layout";
-import { saveSignup } from "../utils/storage";
+import { saveLoggedInUser } from "../utils/storage";
 import nataraj from "../assets/images/nataraj.jpg";
 
-const initialForm = {
-  firstName: "",
-  lastName: "",
-  email: "",
-  phone: "",
-  password: "",
-  confirmPassword: "",
-  agree: false,
-};
-
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const phoneRegex = /^[6-9][0-9]{9}$/;
-
 export default function Signup() {
-  const [form, setForm] = useState(initialForm);
-  const [errors, setErrors] = useState({});
+  const [formData, setFormData] = useState({
+    fullName: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+    agreeToTerms: false,
+  });
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setForm({ ...form, [name]: type === "checkbox" ? checked : value });
+    const { name, value, checked, type } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
   };
 
-  const validate = () => {
-    const newErrors = {};
-    if (form.firstName.trim().length < 2) newErrors.firstName = "Enter a valid first name";
-    if (form.lastName.trim().length < 1) newErrors.lastName = "Enter a valid last name";
-    if (!emailRegex.test(form.email.trim())) newErrors.email = "Enter a valid email address";
-    if (!phoneRegex.test(form.phone.trim())) newErrors.phone = "Enter a valid 10 digit phone number";
-    if (form.password.length < 4) newErrors.password = "Password must be at least 4 characters";
-    if (form.confirmPassword !== form.password) newErrors.confirmPassword = "Passwords do not match";
-    if (!form.agree) newErrors.agree = "You must agree to the terms and conditions";
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSubmit = (e) => {
+  const handleSignup = (e) => {
     e.preventDefault();
-    if (!validate()) return;
+    setError("");
 
-    // Saved to localStorage -> sra_signups (visible in DevTools -> Application -> Local Storage)
-    saveSignup(form);
+    // Simple validation
+    if (!formData.fullName || !formData.email || !formData.password) {
+      setError("Please fill in all required fields.");
+      return;
+    }
 
-    navigate("/login");
+    if (formData.password !== formData.confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    if (!formData.agreeToTerms) {
+      setError("You must agree to the terms and conditions.");
+      return;
+    }
+
+    // Save registered user details
+    saveLoggedInUser({
+      name: formData.fullName,
+      email: formData.email,
+      role: "student",
+    });
+
+    // Navigate to dashboard upon successful signup
+    navigate("/dashboard");
   };
 
   return (
     <Layout>
-      <Box sx={{ display: { xs: "block", md: "flex" }, minHeight: "90vh" }}>
-        {/* Left image */}
+      <Box
+        sx={{
+          position: "relative",
+          minHeight: "90vh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          py: 4,
+        }}
+      >
+        {/* Background image */}
         <Box
+          component="img"
+          src={nataraj}
+          alt="Sathya Rhythm Dance Academy"
           sx={{
-            display: { xs: "none", md: "block" },
-            flex: 1,
-            backgroundImage: `url(${nataraj})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
           }}
         />
-
-        {/* Form panel */}
+        {/* Dark overlay */}
         <Box
-          sx={{
-            flex: { md: 1.3 },
-            bgcolor: "grey.100",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            py: 6,
-            px: 2,
-          }}
-        >
-          <Container maxWidth="sm">
+          sx={{ position: "absolute", inset: 0, bgcolor: "rgba(20,15,10,0.55)" }}
+        />
+
+        {/* Signup Card */}
+        <Container maxWidth="xs" sx={{ position: "relative", zIndex: 1 }}>
+          <Paper
+            elevation={10}
+            sx={{
+              p: 4,
+              borderRadius: 3,
+              bgcolor: "rgba(255,255,255,0.96)",
+            }}
+          >
             <Typography variant="h4" fontWeight={800} textAlign="center">
               Create an Account
             </Typography>
-            <Typography variant="body1" color="text.secondary" textAlign="center" sx={{ mb: 4 }}>
-              Join Sathya Rhythm and start your dance journey
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              textAlign="center"
+              sx={{ mb: 3 }}
+            >
+              Start your dance journey with Sathya Rhythm
             </Typography>
 
-            {errors.agree && (
+            {error && (
               <Alert severity="error" sx={{ mb: 2 }}>
-                {errors.agree}
+                {error}
               </Alert>
             )}
 
-            <Box component="form" onSubmit={handleSubmit} noValidate>
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="subtitle2" sx={{ mb: 0.5 }}>First Name</Typography>
-                  <TextField
-                    fullWidth
-                    name="firstName"
-                    placeholder="Enter first name"
-                    value={form.firstName}
+            <Box component="form" onSubmit={handleSignup} noValidate>
+              <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
+                Full Name
+              </Typography>
+              <TextField
+                fullWidth
+                name="fullName"
+                placeholder="Enter your full name"
+                value={formData.fullName}
+                onChange={handleChange}
+                sx={{ mb: 2 }}
+              />
+
+              <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
+                Email address
+              </Typography>
+              <TextField
+                fullWidth
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                value={formData.email}
+                onChange={handleChange}
+                sx={{ mb: 2 }}
+              />
+
+              <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
+                Password
+              </Typography>
+              <TextField
+                fullWidth
+                type="password"
+                name="password"
+                placeholder="Create a password"
+                value={formData.password}
+                onChange={handleChange}
+                sx={{ mb: 2 }}
+              />
+
+              <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
+                Confirm Password
+              </Typography>
+              <TextField
+                fullWidth
+                type="password"
+                name="confirmPassword"
+                placeholder="Confirm your password"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+                sx={{ mb: 2 }}
+              />
+
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    name="agreeToTerms"
+                    checked={formData.agreeToTerms}
                     onChange={handleChange}
-                    error={!!errors.firstName}
-                    helperText={errors.firstName}
+                    size="small"
                   />
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="subtitle2" sx={{ mb: 0.5 }}>Last Name</Typography>
-                  <TextField
-                    fullWidth
-                    name="lastName"
-                    placeholder="Enter last name"
-                    value={form.lastName}
-                    onChange={handleChange}
-                    error={!!errors.lastName}
-                    helperText={errors.lastName}
-                  />
-                </Grid>
-
-                <Grid item xs={12}>
-                  <Typography variant="subtitle2" sx={{ mb: 0.5 }}>Email address</Typography>
-                  <TextField
-                    fullWidth
-                    type="email"
-                    name="email"
-                    placeholder="Enter your email"
-                    value={form.email}
-                    onChange={handleChange}
-                    error={!!errors.email}
-                    helperText={errors.email}
-                  />
-                </Grid>
-
-                <Grid item xs={12}>
-                  <Typography variant="subtitle2" sx={{ mb: 0.5 }}>Phone Number</Typography>
-                  <TextField
-                    fullWidth
-                    type="tel"
-                    name="phone"
-                    placeholder="Enter phone number"
-                    value={form.phone}
-                    onChange={handleChange}
-                    error={!!errors.phone}
-                    helperText={errors.phone}
-                  />
-                </Grid>
-
-                <Grid item xs={12}>
-                  <Typography variant="subtitle2" sx={{ mb: 0.5 }}>Password</Typography>
-                  <TextField
-                    fullWidth
-                    type="password"
-                    name="password"
-                    placeholder="Create a password"
-                    value={form.password}
-                    onChange={handleChange}
-                    error={!!errors.password}
-                    helperText={errors.password}
-                  />
-                </Grid>
-
-                <Grid item xs={12}>
-                  <Typography variant="subtitle2" sx={{ mb: 0.5 }}>Confirm Password</Typography>
-                  <TextField
-                    fullWidth
-                    type="password"
-                    name="confirmPassword"
-                    placeholder="Confirm your password"
-                    value={form.confirmPassword}
-                    onChange={handleChange}
-                    error={!!errors.confirmPassword}
-                    helperText={errors.confirmPassword}
-                  />
-                </Grid>
-
-                <Grid item xs={12}>
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        name="agree"
-                        checked={form.agree}
-                        onChange={handleChange}
-                      />
-                    }
-                    label={
-                      <Typography variant="body2">
-                        I agree to the terms and conditions
-                      </Typography>
-                    }
-                  />
-                </Grid>
-
-                <Grid item xs={12}>
-                  <Button
-                    type="submit"
-                    fullWidth
-                    variant="contained"
-                    color="secondary"
-                    size="large"
-                    sx={{ color: "#1a1a1a", fontWeight: 700, py: 1.3 }}
-                  >
-                    Sign Up
-                  </Button>
-                </Grid>
-
-                <Grid item xs={12}>
-                  <Typography variant="body2" textAlign="center">
-                    Already have an account?{" "}
-                    <MuiLink component={RouterLink} to="/login" underline="hover">
-                      Login here
-                    </MuiLink>
+                }
+                label={
+                  <Typography variant="body2">
+                    I agree to the Terms & Conditions
                   </Typography>
-                </Grid>
-              </Grid>
-            </Box>
-          </Container>
-        </Box>
+                }
+                sx={{ mb: 2 }}
+              />
 
-        {/* Right image */}
-        <Box
-          sx={{
-            display: { xs: "none", md: "block" },
-            flex: 1,
-            backgroundImage: `url(${nataraj})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        />
+              <Button
+                type="submit"
+                fullWidth
+                variant="contained"
+                color="secondary"
+                size="large"
+                sx={{ color: "#1a1a1a", fontWeight: 700, py: 1.3, mb: 2 }}
+              >
+                Sign Up
+              </Button>
+
+              <Typography variant="body2" sx={{ textAlign: "center" }}>
+                Already have an account?{" "}
+                <MuiLink component={RouterLink} to="/login" color="secondary">
+                  Login here
+                </MuiLink>
+              </Typography>
+            </Box>
+          </Paper>
+        </Container>
       </Box>
     </Layout>
   );
